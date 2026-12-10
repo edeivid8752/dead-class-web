@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101310" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23151a17'/%3E%3Cpath fill='%23ff8452' d='M6 6h11l9 8v4l-9 8H6zm6 5v10h4l5-5-5-5z'/%3E%3C/svg%3E"
+    />
+    <title>DEAD CLASS</title>
+    <script type="module" crossorigin src="./assets/index-CS3sj8LY.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-core-DHRN8Xlz.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-webgl-Ct8iy116.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-CBjBhMsb.css">
+  </head>
+  <body data-screen="main">
+    <main id="stage">
+      <canvas
+        id="viewport"
+        aria-label="Pasillo de aulas de la UAdeO Mazatlán en tres dimensiones"
+      ></canvas>
+      <div class="grade" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+      <div id="damage-vignette" aria-hidden="true"></div>
+      <div id="graduation-fade" aria-hidden="true"></div>
+      <div id="hud" hidden>
+        <div class="compass" aria-label="Rumbo">
+          <div id="bearings"></div>
+          <i></i>
+        </div>
+        <output id="fps" aria-label="Fotogramas por segundo" hidden></output>
+        <aside class="plan" aria-label="Posición en el pasillo">
+          <span>Bloque B</span
+          ><canvas id="map" width="320" height="126"></canvas>
+        </aside>
+        <button id="pause" aria-label="Pausar partida">
+          <span aria-hidden="true">Ⅱ</span>
+        </button>
+        <button id="body-light" type="button" value="KeyL" aria-pressed="true" hidden>Linterna</button>
+        <div id="stick" aria-label="Control táctil de desplazamiento">
+          <i></i>
+        </div>
+        <div id="combat-status">
+          <output id="combat-life" aria-label="Salud">100 HP</output>
+          <output id="combat-hint" hidden></output>
+        </div>
+        <output id="objective" hidden></output>
+        <output id="graduation-subtitle" aria-live="polite" hidden></output>
+        <output id="grapple" aria-live="polite" hidden></output>
+        <div id="attendance-actions" hidden>
+          <button id="stereo" type="button">Visor VR</button>
+          <button id="sensors" type="button">Activar orientación</button>
+          <output id="visor-hint" hidden>Gira el teléfono a horizontal para usar el visor.</output>
+        </div>
+        <i id="range-reticle" hidden aria-hidden="true"></i>
+        <div id="combat-actions" aria-label="Acciones de combate">
+          <button id="escape-grab" type="button" value="Space" hidden>Soltarse</button>
+          <button id="combat-interact" type="button" value="KeyE" hidden>Recoger</button>
+          <button id="equip-pipe" type="button" value="Digit1" hidden>Tubo</button>
+          <button id="equip-glock" type="button" value="Digit2" hidden>Glock</button>
+          <button id="inventory-toggle" type="button" value="Tab" aria-pressed="false">Mochila</button>
+          <button id="inventory-heal" type="button" value="KeyF" hidden>Usar venda</button>
+          <button id="combat-reload" type="button" value="KeyR" hidden>Recargar</button>
+          <button id="combat-parry" type="button" value="Parry" hidden>Parry</button>
+          <button id="combat-attack" type="button" value="Attack" hidden>Atacar</button>
+        </div>
+        <div id="movement-actions" aria-label="Acciones de movimiento">
+          <button type="button" value="AltLeft">Esquivar</button>
+          <button type="button" value="KeyC" aria-label="Agacharse o deslizarse">Agachar</button>
+          <button type="button" value="Space" aria-label="Saltar o trepar">Saltar</button>
+        </div>
+      </div>
+
+      <section
+        class="interface"
+        id="interface"
+        inert
+        aria-label="Menú del juego"
+      >
+        <header class="rail">
+          <i class="insignia" aria-hidden="true"></i
+          ><span id="section-name">Menú principal</span
+          ><i class="rail-line"></i>
+        </header>
+        <div class="menu-content" id="main-menu">
+          <h1 class="wordmark" aria-label="Dead Class">
+            <span>DEAD</span><span>CLASS</span>
+          </h1>
+          <label class="variant">Protagonista
+            <select id="variant"><option value="david">David · Beige</option><option value="blue">Estudiante · Azul oscuro</option></select>
+          </label>
+          <label class="variant">Dificultad
+            <select id="difficulty"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select>
+          </label>
+          <label class="variant" id="level-select" hidden>Niveles desbloqueados
+            <select id="unlocked"><option value="0">Attendance</option><option value="1">Detention</option><option value="2">Graduation</option></select>
+          </label>
+          <label class="variant">Combate de ensayo
+            <select id="trial-species">
+              <option value="parkour">Circuito original</option>
+              <option value="roto">Roto</option>
+              <option value="filoso">Filoso</option>
+              <option value="crawler">Crawler</option>
+              <option value="esporal">Esporal</option>
+              <option value="hinchado">Hinchado</option>
+              <option value="mixed">Crawler + Filoso</option>
+              <option value="heavy">Esporal + Hinchado</option>
+            </select>
+          </label>
+          <nav class="actions" aria-label="Menú principal">
+            <button id="play" class="primary" disabled>
+              <i class="ico play" aria-hidden="true"></i>Nueva partida<span
+                class="arrow"
+                aria-hidden="true"
+                >→</span
+              >
+            </button>
+            <button id="continue" hidden>Continuar partida</button>
+            <button id="select-level" hidden>Entrar al nivel</button>
+            <button id="training">Escenario de ensayo</button>
+            <button class="options">
+              <i class="ico sliders" aria-hidden="true"></i>Configuración<span
+                class="arrow"
+                aria-hidden="true"
+                >→</span
+              >
+            </button>
+          </nav>
+        </div>
+        <div class="menu-content" id="pause-menu" hidden>
+          <h2 class="large-title">En pausa</h2>
+          <p class="parkour-keys">Espacio · Saltar o trepar &nbsp; C · Agachar &nbsp; Shift + C · Deslizar &nbsp; Alt izq. · Esquivar</p>
+          <p class="parkour-keys">E · Recoger &nbsp; 1/2 · Equipar o guardar &nbsp; Tab · Mochila &nbsp; Clic izq. · Atacar &nbsp; Clic der. · Parry</p>
+          <nav class="actions" aria-label="Menú de pausa">
+            <button id="resume" class="primary">
+              <i class="ico play" aria-hidden="true"></i>Reanudar partida<span
+                class="arrow"
+                aria-hidden="true"
+                >→</span
+              >
+            </button>
+            <button class="options">
+              <i class="ico sliders" aria-hidden="true"></i>Configuración
+            </button>
+            <button id="fullscreen" type="button" aria-pressed="false" hidden>Pantalla completa</button>
+            <button id="restart">
+              <i class="ico restart" aria-hidden="true">↻</i>Reiniciar escenario
+            </button>
+            <button id="home">
+              <i class="ico back" aria-hidden="true">←</i>Menú principal
+            </button>
+          </nav>
+        </div>
+        <div class="menu-content" id="confirm-menu" hidden>
+          <h2 class="large-title">¿Reiniciar?</h2>
+          <p>Volverás al último checkpoint o al inicio del ensayo.</p>
+          <nav class="actions" aria-label="Confirmación de reinicio">
+            <button id="cancel" class="primary">Cancelar</button
+            ><button id="confirm">Reiniciar escenario</button>
+          </nav>
+        </div>
+        <section id="settings" hidden aria-labelledby="settings-heading">
+          <h2 class="large-title" id="settings-heading">Configuración</h2>
+          <div class="tabs" role="tablist" aria-label="Categorías"></div>
+          <div id="fields" role="tabpanel"></div>
+          <div class="settings-bottom">
+            <button id="back">← Volver</button
+            ><button id="defaults">Restablecer valores</button>
+          </div>
+        </section>
+        <div class="menu-content" id="complete-menu" hidden>
+          <h1 class="wordmark" aria-label="Dead Class"><span>DEAD</span><span>CLASS</span></h1>
+          <h2>Campaña completada</h2>
+          <p>Desarrollo estudiantil · UAdeO Mazatlán</p>
+          <nav class="actions" aria-label="Campaña completada">
+            <button id="complete-home" class="primary">Menú principal</button>
+          </nav>
+        </div>
+        <p id="notice" role="status">Cargando pasillo…</p>
+        <footer class="base">
+          <div class="nav-hint">
+            <kbd>↑</kbd><kbd>↓</kbd> Navegar <kbd>↵</kbd> Seleccionar
+          </div>
+          <div class="place">
+            <i class="locator" aria-hidden="true"></i>
+            <div>
+              <strong>UAdeO · Mazatlán</strong
+              ><span>Bloque B / Pasillo de aulas</span>
+            </div>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
